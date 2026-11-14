@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091619">
+  <meta name="description" content="Eine lokale, interaktive Unterwasserwelt mit geometrisch berechneter Echolokation.">
+  <title>Echoes – Wie ein Pottwal seine Umgebung mit Schall erkundet</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="Echoes Startseite"><svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M8 15a7 7 0 0 1 0 8M15 10a14 14 0 0 1 0 18M22 5a21 21 0 0 1 0 28" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>echoes<span class="wordmark-dot">.</span></a>
+      <span class="masthead-caption">EINE EXPEDITION INS UNSICHTBARE</span>
+      <button class="text-button" id="info-open"><span class="info-icon">i</span> Das Modell</button>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow"><span class="small-line"></span> INTERAKTIVES SCHALLLABOR</div>
+          <h1>Das Meer antwortet.</h1>
+          <p class="subtitle">Wie ein Pottwal seine Umgebung mit Schall erkundet.</p>
+        </div>
+        <p class="intro-aside">Sende einen Klick. Warte auf das Echo.<br>Entdecke, was im Dunkeln liegt.</p>
+      </section>
+
+      <section class="workspace" aria-label="Interaktive Unterwasserwelt">
+        <div class="workspace-toolbar">
+          <div class="live-label"><span class="status-dot"></span><span id="live-status">EXPEDITION BEREIT</span></div>
+          <div class="workspace-options">
+            <button class="toggle-button" id="blind-toggle" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z" stroke="currentColor"/><circle cx="10" cy="10" r="2.2" stroke="currentColor"/><path d="m3 3 14 14" stroke="currentColor"/></svg>Blind Exploration<span class="switch" aria-hidden="true"></span></button>
+            <span class="toolbar-divider"></span>
+            <button class="icon-text-button" id="audio-toggle" aria-pressed="true" aria-label="Ton ausschalten"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m9 4-4 4H2v4h3l4 4V4Zm4 3a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="audio-label">Ton an</span></button>
+          </div>
+        </div>
+
+        <div class="views" id="views">
+          <section class="view world-view" id="world-view" aria-labelledby="world-title">
+            <div class="view-heading"><div><span class="view-number">01</span><h2 id="world-title">Welt</h2></div><span class="view-tag">DIE TATSÄCHLICHE GEOMETRIE</span></div>
+            <div class="canvas-wrap" id="world-wrap">
+              <canvas id="world-canvas" tabindex="0" aria-label="Modellwelt. Mit W und S schwimmen, A und D drehen, Leertaste sendet einen Klick. Klicken richtet den Schall aus."></canvas>
+              <div class="world-caption"><span>PELAGISCHE ZONE</span><span>2D · 3.200 × 1.800 m</span></div>
+            </div>
+            <div class="view-footer"><span><i class="legend-line muted"></i>Modelloberfläche</span><span><i class="legend-line gold"></i>Schall unterwegs</span></div>
+          </section>
+
+          <section class="view echo-view" aria-labelledby="echo-title">
+            <div class="view-heading"><div><span class="view-number">02</span><h2 id="echo-title">Echo-Karte</h2></div><span class="view-tag mint">NUR ZURÜCKGEKEHRTE ECHOS</span></div>
+            <div class="canvas-wrap" id="echo-wrap">
+              <canvas id="echo-canvas" tabindex="0" aria-label="Echo-Karte. Nur zurückgekehrte Messpunkte. Punkt anklicken für Messwerte. Freie Fläche anklicken zum Ausrichten."></canvas>
+              <div class="map-intro" id="map-intro"><svg viewBox="0 0 80 64" aria-hidden="true"><circle cx="40" cy="32" r="5"/><circle cx="40" cy="32" r="17"/><circle cx="40" cy="32" r="29"/></svg><strong>Hier beginnt das Unbekannte.</strong><span>Dein erster Klick bringt Licht ins Dunkel.</span></div>
+              <div class="canvas-corner"><span class="record-dot"></span><span id="map-count">0 MESSPUNKTE</span></div>
+              <button class="point-shortcut" id="latest-point" hidden>Letztes Echo untersuchen ↗</button>
+            </div>
+            <div class="view-footer"><span><i class="legend-dot"></i>Messpunkt <span class="subtle">· heller = stärker</span></span><span id="position-label">POS 480 / 780 m</span></div>
+          </section>
+        </div>
+
+        <div class="echo-timeline" aria-label="Laufzeit des zuletzt gesendeten Impulses">
+          <div class="timeline-label"><span class="timeline-symbol">↳</span> LAUFZEIT <span id="time-caption">Bereit zum Senden</span></div>
+          <div class="timeline-track"><canvas id="timeline-canvas" aria-label="Zurückgekehrte Echos auf der Laufzeitachse"></canvas><div class="timeline-scale"><span>0</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span></div></div>
+          <div class="clock-readout"><span id="clock-value">00:00,0</span><span>MODELLZEIT</span></div>
+        </div>
+      </section>
+
+      <section class="control-deck" aria-label="Expeditionssteuerung">
+        <div class="navigation-control">
+          <div class="control-label">01 <span>BEWEGEN</span></div>
+          <div class="navigation-content"><div class="direction-pad"><button data-control="forward" aria-label="Vorwärts schwimmen" title="W / Pfeil hoch">↑</button><div><button data-control="left" aria-label="Nach links drehen" title="A / Pfeil links">↶</button><button data-control="backward" aria-label="Rückwärts schwimmen" title="S / Pfeil runter">↓</button><button data-control="right" aria-label="Nach rechts drehen" title="D / Pfeil rechts">↷</button></div></div><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>oder Pfeiltasten</p></div>
+        </div>
+        <div class="beam-control">
+          <div class="control-label">02 <span>AUSRICHTEN</span></div>
+          <div class="range-row"><label for="bearing">Richtung <output id="bearing-value" for="bearing">0°</output></label><input id="bearing" type="range" min="-180" max="180" step="1" value="0"></div>
+          <div class="range-row"><label for="aperture">Öffnung <output id="aperture-value" for="aperture">52°</output></label><input id="aperture" type="range" min="8" max="120" step="2" value="52"></div>
+        </div>
+        <div class="send-control">
+          <div class="control-label">03 <span>LAUSCHEN</span></div>
+          <button class="ping-button" id="ping-button"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="8" cy="14" r="2" fill="currentColor"/><path d="M13 9a7 7 0 0 1 0 10m5-15a14 14 0 0 1 0 20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Klick senden</span><kbd>SPACE</kbd></button>
+          <span class="ping-hint" id="ping-hint">Ein Impuls. Viele mögliche Antworten.</span>
+        </div>
+        <div class="time-control">
+          <div class="control-label">04 <span>ZEIT</span></div>
+          <div class="time-buttons"><button id="pause-button" aria-pressed="false" aria-label="Simulation pausieren"><span id="pause-symbol">Ⅱ</span></button><div class="speed-options" role="group" aria-label="Zeitgeschwindigkeit"><button data-speed="0.25" aria-pressed="false">¼×</button><button data-speed="0.5" aria-pressed="true">½×</button><button data-speed="1" aria-pressed="false">1×</button></div></div>
+          <span class="time-hint" id="speed-hint">Zeitlupe · 1 s dauert 2 s</span>
+        </div>
+      </section>
+
+      <div class="expedition-footer">
+        <p><span class="tip-star">✳</span><span id="exploration-tip">Schwimme um den Felsen. Jeder neue Blickwinkel ergänzt deine Karte.</span></p>
+        <div class="seed-controls"><label for="seed">SEED</label><input id="seed" type="text" maxlength="64" value="NAUTILUS-07" aria-label="Welt-Seed"><button id="seed-apply" title="Welt mit diesem Seed erzeugen" aria-label="Seed anwenden">↵</button><button id="random-world" class="footer-button" title="Neue zufällige Welt"><span>⤨</span> Neue Welt</button><button id="reset-world" class="footer-button" title="Gleiche Welt und Startposition wiederherstellen"><span>↺</span> Reset</button></div>
+      </div>
+      <footer class="model-note"><span>Ein vereinfachtes physikalisches Modell. Keine Darstellung des subjektiven Erlebens eines Wals.</span><span>c = 1.500 m/s <b>·</b> LOKAL & OFFLINE</span></footer>
+    </main>
+  </div>
+
+  <aside id="point-panel" class="point-panel" aria-labelledby="point-title" hidden>
+    <div class="point-header"><span class="eyebrow">ZURÜCKGEKEHRTES ECHO</span><button id="point-close" aria-label="Echo-Details schließen">×</button></div>
+    <h2 id="point-title">Eine Spur im Dunkeln.</h2>
+    <p class="point-description">Eine Entfernung entlang eines ausgesandten Strahls. Keine Objekterkennung.</p>
+    <dl id="point-values"></dl>
+    <p class="point-assumptions">Idealer Richtungssensor · c = 1.500 m/s · gerader Hin- und Rückweg zum Sendeort · statische Oberfläche · Stärke in relativen Einheiten. Kartenrichtung: 0° rechts, +90° unten. Die Position des Senders gilt als exakt bekannt.</p>
+    <button class="text-button" id="point-info">Modellannahmen lesen ↗</button>
+  </aside>
+
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-top"><span class="eyebrow">HINTER DEN ECHOS</span><button id="info-close" aria-label="Modellbeschreibung schließen">×</button></div>
+    <h2 id="info-title">Schall macht Entfernung messbar.</h2>
+    <p class="dialog-lead">Echoes ist ein geometrisches Experiment in einer zweidimensionalen Wasserschicht. Du erkundest Oberflächen durch zeitlich verzögerte Messungen.</p>
+    <div class="formula"><span>Entfernung</span><strong>r = c · Δt / 2</strong><span>Hinweg + Rückweg · c = 1.500 m/s</span></div>
+    <div class="info-sections">
+      <section><h3>Was hier berechnet wird</h3><p>Jeder Klick sendet einen Fächer aus Strahlen mit höchstens 0,5° Abstand. Die Strahlen schneiden exakt dieselben Polygonkanten, die in der Welt sichtbar sind. Nur die erste getroffene Oberfläche reflektiert; dahinter liegt ein Schallschatten.</p><p>Ein Treffer in 750 m Entfernung wird nach 0,5 s erreicht. Nach weiteren 0,5 s trifft das Echo am Sendeort ein. Erst dann wird ein Messpunkt freigegeben. Zeitlupe skaliert Schall, Navigation und Audio gemeinsam; Pause hält diese Modellzeit an.</p></section>
+      <section><h3>Wie die Karte entsteht</h3><p>Die Karte enthält nur zurückgekehrte Messungen: Sendeposition, Strahlrichtung und aus der Laufzeit berechnete Entfernung. Sie kennt keine Objektnamen oder verdeckten Konturen. In 8-m-Zellen wird jeweils die jüngste Messung angezeigt; die Zahl aller Messungen bleibt erhalten. Weitere Blickwinkel ergänzen andere Oberflächen.</p><p>Der ideale virtuelle Sensor kennt Strahlrichtung und Eigenposition exakt. Ein einzelner realer Klick liefert nicht automatisch eine solche präzise 2D-Karte. Raster und Reichweitenringe sind Orientierungshilfen. Die gestrichelte, wachsende Front zeigt die mögliche Ausbreitung seit dem Senden, ohne Hindernisinformation. Nur die hellen Messpunkte stammen aus empfangenen Echos.</p></section>
+      <section><h3>Bewusst vereinfacht</h3><p>Die Schallgeschwindigkeit ist konstant. Temperatur, Salzgehalt, Druck, Brechung, Beugung, Mehrfachreflexionen, Doppler-Effekt und Hintergrundrauschen werden nicht simuliert. Die Rückstreuung ist idealisiert diffus: Ein geometrischer Treffer erzeugt immer ein Echo, ohne physikalisch vollständiges Materialmodell.</p><p>Alle Ziele stehen still. Für jeden Impuls bleibt auch der gedachte Empfänger am Sendeort fixiert, selbst wenn du weiterschwimmst. Die Oberfläche zählt als nicht reflektierende Modellgrenze. Reichweite: 2.900 m. Kleine Objekte zwischen Strahlen können unentdeckt bleiben.</p></section>
+      <section><h3>Stärke, Navigation und Klang</h3><p>Relative Amplitude: A = clamp(S · B · R / (1 + (r / 550 m)²), 0, 1). S ist die begrenzte Quadratwurzel einer Objektgröße, B das Kegelprofil und R ein frei gesetzter Reflexionsfaktor. Das ist eine anschauliche Dämpfung, keine kalibrierte Sonargleichung. Größere, nahe Ziele antworten meist stärker.</p><p>Der Wal ist ein vergrößertes Navigationssymbol, seine Bewegung ist für die Erkundung beschleunigt. Der Schall entsteht an der Symbolmitte. Kurze synthetische Klicks werden erst nach Interaktion erzeugt. Echo-Klänge werden erst bei Rückkehr ausgelöst; sehr nahe Rückkehrzeiten werden pro Bild zusammengefasst. Die Ausgabe kann um eine Browser- und Audiopufferlatenz später sein.</p></section>
+      <section class="biology-note"><h3>Kein Blick in einen Walkopf</h3><p>Die Darstellung behauptet nichts über neuronale Verarbeitung, subjektives Erleben oder „Walbilder“. Die Echo-Karte ist ein menschliches Messinstrument für dieses Modell. Form, Farbe und Klang der Anzeige sind gestalterische Übersetzungen.</p></section>
+      <section><h3>Unterwegs</h3><p><b>W/S</b> oder <b>↑/↓</b> schwimmen · <b>A/D</b> oder <b>←/→</b> drehen · <b>Leertaste</b> sendet · <b>P</b> pausiert · <b>B</b> schaltet Blind Exploration um. Klick auf freie Kartenfläche richtet den Schall aus. Klick auf einen Messpunkt zeigt dessen Werte. Alle Funktionen sind auch über die sichtbaren Bedienelemente erreichbar.</p><p>„Reset“ erzeugt denselben Seed erneut und leert die Messungen. „Neue Welt“ erzeugt einen neuen Seed. Du kannst einen Seed eingeben und mit ↵ oder Enter wiederverwenden. Internet, Konten und zusätzliche Pakete werden nicht benötigt.</p></section>
+    </div>
+    <button class="dialog-done" id="info-done">Zurück in die Tiefe <span>↗</span></button>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

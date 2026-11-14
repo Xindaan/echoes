@@ -4,7 +4,7 @@
 
 Das ursprüngliche **2D-Messlabor** bleibt unter `/labor-2d.html` erhalten.
 
-GitHub Pages ist mit `npm run build` vorbereitet. Die vorgesehene Demo-Adresse ist `https://xindaan.github.io/echoes/`.
+[Live-Demo öffnen](https://xindaan.github.io/echoes/) · [Alle Projekte](https://xindaan.github.io/)
 
 ## GitHub Pages
 

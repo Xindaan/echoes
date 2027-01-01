@@ -1,4 +1,4 @@
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from '../vendor/three.module.min.js';
 import {SOUND_SPEED,MAX_RANGE} from './model.js';
 
 const toVector=p=>new THREE.Vector3(p.x,p.y,p.z);

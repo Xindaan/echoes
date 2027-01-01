@@ -103,3 +103,59 @@ test('pause and time scaling govern automatic clicks, motion, and received echoe
   assert.ok(Math.abs(sim.time-1)<1e-8);sim.paused=true;const clicks=sim.clicks,points=sim.cloud.total;
   sim.step(20,{move:1,ping:true});assert.equal(sim.clicks,clicks);assert.equal(sim.cloud.total,points);assert.equal(sim.emit(),null);
 });
+
+test('display points change only on returns, preserving earlier frames and independent snapshots',()=>{
+  const sim=new Expedition();
+  const bild=()=>sim.getEchoState({forDisplay:true});
+  const m=(x,t)=>({position:vec(x,4,510),origin:vec(),uncertainty:16,pulseId:t,returnAt:t,amplitude:.5});
+  const leer=bild();
+  sim.cloud.add(m(10,1));sim.cloud.add(m(51,2));
+  const eins=bild(),kopie=structuredClone(eins.points);
+  assert.equal(leer.points.length,0);
+  assert.deepEqual(eins,sim.getEchoState());
+  sim.pose.x+=45;sim.time=2;sim.tilt=.3;
+  const bewegt=bild();
+  assert.equal(eins.points,bewegt.points);
+  assert.notDeepEqual(eins.pose,bewegt.pose);
+  assert.equal(bewegt.time,2);assert.equal(bewegt.tilt,.3);
+
+  sim.cloud.add(m(14,3));
+  const zwei=bild();
+  assert.notEqual(zwei.points,eins.points);
+  assert.equal(zwei.points.length,2);
+  assert.equal(zwei.points[0].position.x,12);
+  assert.equal(zwei.points[0].count,2);
+  assert.equal(zwei.points[0].views,1);
+  assert.equal(zwei.points[0].returnAt,3);
+  assert.equal(zwei.points[1],eins.points[1]);
+  assert.deepEqual(eins.points,kopie);
+  assert.throws(()=>zwei.points.pop(),TypeError);
+  assert.throws(()=>{zwei.points[0].count=99;},TypeError);
+  const own=sim.getEchoState();
+  own.points[0].count=10;own.points.pop();
+  assert.deepEqual(sim.getEchoState(),zwei);
+});
+
+test('same version in a new expedition never reuses points or echoes from an earlier seed',()=>{
+  const sim=new Expedition('Fels');
+  const bild=()=>sim.getEchoState({forDisplay:true});
+  for(const seed of ['Spalte','Rinne']){
+    sim.reset(seed);
+    assert.deepEqual(bild().points,[]);
+    sim.start();const pulse=sim.emit();
+    assert(pulse.echoes.length>0);
+    sim.step(pulse.echoes[0].returnAt/2);
+    assert.deepEqual(bild().points,[]);
+    sim.step(4);
+    const state=bild();
+    assert(state.points.length>0);
+    assert(state.points.every(p=>pulse.echoes.includes(p.measurement)));
+    assert.deepEqual(state.points,sim.cloud.snapshot());
+    sim.paused=true;sim.step(100);
+    assert.equal(bild().points,state.points);
+  }
+  const measurement=x=>({position:vec(x,2,3),origin:vec(),uncertainty:5,pulseId:1,returnAt:1,amplitude:.5});
+  sim.reset('Erste');sim.cloud.add(measurement(3));const a=bild();
+  sim.reset('Zweite');sim.cloud.add(measurement(42));const b=bild();
+  assert.equal(a.version,b.version);assert.equal(a.points[0].position.x,3);assert.equal(b.points[0].position.x,42);
+});

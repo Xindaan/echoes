@@ -111,7 +111,7 @@ function frame(now){
   if(!document.hidden){
     const controls=input.sample(dt);if(cruise&&controls.move===0)controls.move=1;controls.ping=holdingPing;controls.boost=boost;
     const result=sim.step(dt,controls);for(const pulse of result.emitted)audio.emission();audio.returns3D(result.returned,sim.time);
-    const state=sim.getEchoState();renderer.render(state,dt,mode);if(sim.started&&mapExpanded)renderMiniMap($('mini-map'),state,sim.travelLog);
+    const state=sim.getEchoState({forDisplay:true});renderer.render(state,dt,mode);if(sim.started&&mapExpanded)renderMiniMap($('mini-map'),state,sim.travelLog);
     if(now-lastUI>100){updateUI();lastUI=now;}
     if(result.returned.length&&now-lastAnnounce>3000){announce(`${sim.cloud.total} Echos empfangen, ${sim.cloud.cells.size} Messzellen.`);lastAnnounce=now;}
     if(sim.phase==='complete'&&!doneShown){doneShown=true;$('completion-facts').textContent=`${sim.clicks} Klicks · ${sim.cloud.cells.size} Messzellen · ${Math.round(sim.pathLength)} m geschwommen`;showDialog('complete-dialog');}

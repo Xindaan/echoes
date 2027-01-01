@@ -19,8 +19,8 @@ const files = [
   'src3d/style.css',
   'src3d/world.js',
   'vendor/THREE-LICENSE.txt',
-  'vendor/three.core.js',
-  'vendor/three.module.js',
+  'vendor/three.core.min.js',
+  'vendor/three.module.min.js',
 ];
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);

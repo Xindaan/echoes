@@ -14,11 +14,21 @@ test('local HTTP server serves every offline asset, disallows external connectio
     assert.doesNotMatch(text,/(?:src|href)=["']https?:\/\//);
     assert.doesNotMatch(text,/@import|fetch\(|WebSocket|https:\/\/fonts/);
   }
-  for(const asset of ['/vendor/three.module.js','/vendor/three.core.js','/vendor/THREE-LICENSE.txt']){
+  for(const asset of ['/vendor/three.module.min.js','/vendor/three.core.min.js','/vendor/THREE-LICENSE.txt']){
     const response=await fetch(origin+asset);assert.equal(response.status,200,asset);assert.ok((await response.text()).length>1000);
   }
-  for(const path of ['/package.json','/tests/model.test.js','/docs/qa/verification.md','/.env','/../server.mjs']){
+  for(const path of ['/vendor/three.module.js','/vendor/three.core.js','/package.json','/tests/model.test.js','/docs/qa/verification.md','/.env','/../server.mjs']){
     assert.equal((await fetch(origin+path)).status,404,path);
   }
   assert.equal((await fetch(origin+'/src/app.js',{method:'POST'})).status,404);
+});
+
+test('3D renderer and local Three.js entry have a complete, matching module graph',async()=>{
+  const {REVISION,PerspectiveCamera,Vector3}=await import('../vendor/three.module.min.js');
+  const core=await import('../vendor/three.core.min.js');
+  assert.equal(REVISION,'180');
+  assert.equal(Vector3,core.Vector3);
+  assert(new PerspectiveCamera().isPerspectiveCamera);
+  const {ExpeditionRenderer}=await import('../src3d/render.js');
+  assert.equal(typeof ExpeditionRenderer,'function');
 });

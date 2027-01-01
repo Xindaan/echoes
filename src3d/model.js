@@ -32,22 +32,30 @@ export function createPulse3D(world,pose,{id=1,time=0,aperture=64*DEG,bearing=0,
 }
 
 export class EchoCloud {
+  // A new return replaces just one display point. Existing frames retain
+  // their measurements, even when a later ping updates the same cell.
+  #points=[];
+  #frame=null;
   constructor(){this.cells=new Map();this.version=0;this.total=0;}
   add(measurement){
     const p=measurement.position,key=[p.x,p.y,p.z].map(n=>Math.floor(n/24)).join(',');
     let cell=this.cells.get(key);
-    if(!cell){cell={key,position:{...p},weight:0,variance:0,count:0,views:[],pulseId:0};this.cells.set(key,cell);}
+    if(!cell){cell={key,index:this.cells.size,position:{...p},weight:0,variance:0,count:0,views:[],pulseId:0};this.cells.set(key,cell);}
     const weight=1/(measurement.uncertainty**2),total=cell.weight+weight;
     cell.position=mul(add(mul(cell.position,cell.weight),mul(p,weight)),1/total);
     cell.variance=(cell.variance*cell.weight+measurement.uncertainty**2*weight)/total;cell.weight=total;
     if(cell.views.length<12&&cell.views.every(o=>distance(o,measurement.origin)>=70))cell.views.push({...measurement.origin});
     cell.count++;cell.uncertainty=Math.max(2.5,Math.sqrt(cell.variance)/Math.sqrt(cell.views.length));
     cell.amplitude=measurement.amplitude;cell.returnAt=measurement.returnAt;cell.measurement=measurement;cell.pulseId=measurement.pulseId;
+    this.#points[cell.index]=Object.freeze({key,position:cell.position,uncertainty:cell.uncertainty,
+      views:cell.views.length,count:cell.count,amplitude:cell.amplitude,returnAt:cell.returnAt,measurement});
+    this.#frame=null;
     this.version++;this.total++;
     return cell;
   }
-  snapshot(){return [...this.cells.values()].map(c=>({key:c.key,position:c.position,uncertainty:c.uncertainty,
-    views:c.views.length,count:c.count,amplitude:c.amplitude,returnAt:c.returnAt,measurement:c.measurement}));}
+  // The renderer and minimap only read this list. snapshot() stays detached.
+  displayPoints(){return this.#frame??=Object.freeze(this.#points.slice());}
+  snapshot(){return this.#points.map(point=>({...point}));}
 }
 
 export class Expedition {
@@ -97,8 +105,8 @@ export class Expedition {
     if(distance(this.travelLog.at(-1),this.pose)>45)this.travelLog.push({...this.pose});
     return {returned,emitted};
   }
-  getEchoState(){
-    return {pose:{...this.pose},time:this.time,version:this.cloud.version,points:this.cloud.snapshot(),
+  getEchoState({forDisplay=false}={}){
+    return {pose:{...this.pose},time:this.time,version:this.cloud.version,points:forDisplay?this.cloud.displayPoints():this.cloud.snapshot(),
       pulses:this.pulses.map(p=>({id:p.id,origin:p.origin,direction:p.direction,aperture:p.aperture,emittedAt:p.emittedAt})),
       bearing:this.bearing,tilt:this.tilt,aperture:this.aperture};
   }

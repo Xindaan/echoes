@@ -16,7 +16,7 @@ Der Build kopiert die Laufzeitdateien nach `dist/`. Die Seite funktioniert im Un
 
 ## Lokal starten
 
-Node.js 22 oder neuer und ein aktueller Browser mit WebGL 2. Keine Paketinstallation, kein Build und keine Internetverbindung erforderlich. Three.js 0.180.0 liegt einschließlich MIT-Lizenz lokal unter `vendor/`.
+Node.js 22 oder neuer und ein aktueller Browser mit WebGL 2. Keine Paketinstallation, kein Build und keine Internetverbindung erforderlich. Unter `vendor/` liegen die minimierten Originalmodule `three.module.min.js` und `three.core.min.js` von Three.js 0.180.0 samt MIT-Lizenz. Der lokale Server und der Pages-Build verwenden dieselben Dateien.
 
 Im Projektordner:
 
@@ -61,9 +61,13 @@ npm run check
 npm test
 ```
 
-**35 automatisierte Tests bestanden**, einschließlich der bestehenden 2D-Regressionen. Numerisch geprüft: Kegelausschluss auch in der Höhe, Entfernung/Laufzeit, Abschattung, strikte zeitliche Freigabe, nahe/ferne Ziele, Gewinn durch weitere Blickwinkel, Fokusauflösung, identische Seeds, Reset, reale Durchquerung, Kollisionen, Eingaben, Audio-Freigabe und lokale Asset-Auslieferung.
+**38 automatisierte Tests bestanden**, einschließlich der bestehenden 2D-Regressionen. Numerisch geprüft: Kegelausschluss auch in der Höhe, Entfernung/Laufzeit, Abschattung, strikte zeitliche Freigabe, nahe/ferne Ziele, Gewinn durch weitere Blickwinkel, Fokusauflösung, identische Seeds, Reset, reale Durchquerung, Kollisionen, Eingaben, Audio-Freigabe und lokale Asset-Auslieferung.
 
 Im Browser geprüft: komplette Blind-Expedition, Reset und Neustart, 3D-Welt/Echo-Vergleich, Aufsteigen, Fokus, Zeitlupe, Pause, Messpunkt-Erklärung sowie schmale Ansicht. **[Prüfprotokoll mit konkreten Beobachtungen](docs/qa3d/verification.md)**. Die Audio-Auslösung ist automatisiert geprüft; eine akustische Beurteilung über Lautsprecher wurde nicht durchgeführt.
+
+## Darstellung der Messzellen
+
+Jedes eingetroffene Echo aktualisiert nur den Anzeigepunkt seiner Messzelle. Renderer und Draufsicht lesen bis zur nächsten Rückkehr dieselbe Punktliste. Bewegung, Ausrichtung, Zeit und ausgesandte Klicks werden weiterhin für jedes Bild bestimmt. Ein Neustart erzeugt eine eigene Punktwolke.
 
 ## Aufbau
 

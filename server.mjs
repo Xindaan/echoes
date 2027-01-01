@@ -8,7 +8,7 @@ const assets=new Map([
   ['/','index.html'],['/index.html','index.html'],['/labor-2d.html','labor-2d.html'],['/favicon.svg','favicon.svg'],
   ...['app.js','style.css','model.js','render.js','audio.js','input.js'].map(name=>[`/src/${name}`,`src/${name}`]),
   ...['app.js','style.css','model.js','world.js','math.js','render.js','audio.js','input.js'].map(name=>[`/src3d/${name}`,`src3d/${name}`]),
-  ...['three.module.js','three.core.js','THREE-LICENSE.txt'].map(name=>[`/vendor/${name}`,`vendor/${name}`])
+  ...['three.module.min.js','three.core.min.js','THREE-LICENSE.txt'].map(name=>[`/vendor/${name}`,`vendor/${name}`])
 ]);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'};
 export function createAppServer(){return http.createServer(async(req,res)=>{
